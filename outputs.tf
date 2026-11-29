@@ -9,8 +9,10 @@ output "name" {
 }
 
 output "self_link" {
-  description = "Self link of the VPC network. Null when create is false."
+  description = "Self link of the VPC network. Null when create is false. Waits for the private service access connection, so Cloud SQL created from this value does not start before the peering exists."
   value       = try(local.network.network_self_link, null)
+
+  depends_on = [google_service_networking_connection.psa]
 }
 
 output "subnet_ids" {

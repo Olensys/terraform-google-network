@@ -11,6 +11,7 @@ VPC network with subnets, flow logs, Cloud NAT, private service access and an op
 - Private service access (`<name>-psa` range plus the service networking connection) and the Serverless VPC Access connector are off until their inputs are set. Connector names are truncated to fit the 25 character limit.
 - `name` starts with a letter, does not end with a hyphen and is at most 56 characters so derived names (`<name>-router`, `<name>-psa`) fit the 63 character limit.
 - The service networking connection uses `deletion_policy = "ABANDON"`: destroying this module leaves the peering in place so Cloud SQL and Memorystore instances keep using the range.
+- The `self_link` output waits for the service networking connection. Pass it to Cloud SQL so the database is created only after the peering exists.
 - VPC connector throughput must be 200 to 1000 in steps of 100.
 - `labels` are applied to the reserved addresses only: the network, subnets, router and connector do not accept labels. Labels must already be valid GCP labels; they are not transformed.
 - `context.extra_tags` keys and values are normalised to valid GCP label syntax (lowercase, `[^a-z0-9_-]` → `-`, 63 chars); `labels` are applied verbatim and win.
@@ -98,7 +99,7 @@ module "this" {
 | <a name="output_nat_ips"></a> [nat\_ips](#output\_nat\_ips) | External addresses used by Cloud NAT. Empty when NAT is disabled; null when create is false. |
 | <a name="output_private_service_access_range"></a> [private\_service\_access\_range](#output\_private\_service\_access\_range) | Name of the reserved private service access range. Null when private service access is not configured or create is false. |
 | <a name="output_secondary_ranges"></a> [secondary\_ranges](#output\_secondary\_ranges) | Secondary ranges passed to the upstream network module, keyed by subnet. Null when create is false. |
-| <a name="output_self_link"></a> [self\_link](#output\_self\_link) | Self link of the VPC network. Null when create is false. |
+| <a name="output_self_link"></a> [self\_link](#output\_self\_link) | Self link of the VPC network. Null when create is false. Waits for the private service access connection, so Cloud SQL created from this value does not start before the peering exists. |
 | <a name="output_subnet_config"></a> [subnet\_config](#output\_subnet\_config) | Subnet list passed to the upstream network module. |
 | <a name="output_subnet_ids"></a> [subnet\_ids](#output\_subnet\_ids) | Map of subnet key to subnet ID. Null when create is false. |
 | <a name="output_subnet_names"></a> [subnet\_names](#output\_subnet\_names) | Map of subnet key to subnet name. Null when create is false. |
